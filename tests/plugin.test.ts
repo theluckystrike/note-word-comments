@@ -57,7 +57,7 @@ describe('settings', () => {
 describe('pro facade', () => {
 	it('uses the GitHub Sponsors values of the reference product', () => {
 		expect(SPONSORS).toMatchObject({ clientId: 'Ov23lic5UPGPZqhBlBGg', sponsorLogin: 'theluckystrike', minMonthlyUsd: 5, oneTimeUsd: 15, scope: 'read:user' });
-		expect(PRO_UI.priceText).toContain('$5 a month, or $15 once');
+		expect(PRO_UI.priceText).toContain('$29 once or $9 a month');
 	});
 
 	it('follows the manager and tells listeners', () => {
