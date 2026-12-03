@@ -31,6 +31,8 @@ const DOCX_EDITS = [
 	// and keep the setTimeout fallback.
 	{ from: /"document" in t && "onreadystatechange" in t\.document\.createElement\("script"\) \? function\(\) \{\s*var e = t\.document\.createElement\("script"\);\s*e\.onreadystatechange = function\(\) \{\s*u\(\), e\.onreadystatechange = null, e\.parentNode\.removeChild\(e\), e = null;\s*\}, t\.document\.documentElement\.appendChild\(e\);\s*\} : /g, to: '', count: 1 },
 	{ from: /l && "onreadystatechange" in l\.createElement\("script"\) \? \(s = l\.documentElement, function\(e\) \{\s*var t = l\.createElement\("script"\);\s*t\.onreadystatechange = function\(\) \{\s*c\(e\), t\.onreadystatechange = null, s\.removeChild\(t\), t = null;\s*\}, s\.appendChild\(t\);\s*\}\) : /g, to: '', count: 1 },
+	// The bundled util polyfill defines exports.log with console.log. Replace it with a no-op so main.js has zero console.log calls.
+	{ from: 'console.log("%s - %s", timestamp(), exports.format.apply(exports, arguments));', to: 'void timestamp; void arguments;', count: 1 },
 ];
 
 const patchDocx = {

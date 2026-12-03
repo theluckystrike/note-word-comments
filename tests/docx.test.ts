@@ -118,10 +118,23 @@ describe('image headers and sizes', () => {
 		expect(readImageHeader(new Uint8Array([1, 2, 3]))).toBeNull();
 	});
 
+	it('rejects malformed JPEG segments and zero-dimension headers', () => {
+		expect(readImageHeader(tinyPng(0, 20))).toBeNull();
+		expect(readImageHeader(tinyPng(10, 0))).toBeNull();
+		const badGif = new Uint8Array([0x47, 0x49, 0x46, 0x38, 0x39, 0x61, 0, 0, 7, 0]);
+		expect(readImageHeader(badGif)).toBeNull();
+		const badJpgLen = new Uint8Array([0xff, 0xd8, 0xff, 0xe0, 0, 0, 0, 0, 0xff, 0xc0, 0, 11, 8, 0, 50, 0, 60, 3, 0, 0, 0, 0]);
+		expect(readImageHeader(badJpgLen)).toBeNull();
+		const zeroJpg = new Uint8Array([0xff, 0xd8, 0xff, 0xc0, 0, 11, 8, 0, 0, 0, 60, 3, 0, 0, 0, 0]);
+		expect(readImageHeader(zeroJpg)).toBeNull();
+	});
+
 	it('limits the width to 600 and keeps the ratio', () => {
 		expect(imageSize({ width: 800, height: 400 }, null)).toEqual({ width: 600, height: 300 });
 		expect(imageSize({ width: 800, height: 400 }, 200)).toEqual({ width: 200, height: 100 });
 		expect(imageSize({ width: 100, height: 50 }, null)).toEqual({ width: 100, height: 50 });
+		expect(imageSize({ width: 400, height: 200 }, 0)).toEqual({ width: 400, height: 200 });
+		expect(imageSize({ width: 400, height: 200 }, Number.NaN)).toEqual({ width: 400, height: 200 });
 	});
 
 	it('makes initials from the author name', () => {

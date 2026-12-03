@@ -75,7 +75,8 @@ function runChildren(runs: Run[], bold = false): ParagraphChild[] {
 
 /** Display size of an image: the width from the embed, else the file width, at most MAX_IMAGE_WIDTH. */
 export function imageSize(img: { width: number; height: number }, want: number | null): { width: number; height: number } {
-	const w = Math.max(1, Math.min(MAX_IMAGE_WIDTH, want ?? img.width));
+	const target = want != null && Number.isFinite(want) && want > 0 ? want : img.width;
+	const w = Math.max(1, Math.min(MAX_IMAGE_WIDTH, target));
 	return { width: Math.round(w), height: Math.max(1, Math.round((img.height * w) / Math.max(1, img.width))) };
 }
 
@@ -149,16 +150,33 @@ export async function toDocxBytes(input: DocxInput): Promise<ArrayBuffer> {
 export function readImageHeader(bytes: Uint8Array): Omit<ImageData, 'data'> | null {
 	const v = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
 	const n = bytes.length;
-	if (n >= 24 && bytes[0] === 0x89 && bytes[1] === 0x50 && bytes[2] === 0x4e && bytes[3] === 0x47) return { type: 'png', width: v.getUint32(16), height: v.getUint32(20) };
-	if (n >= 10 && bytes[0] === 0x47 && bytes[1] === 0x49 && bytes[2] === 0x46) return { type: 'gif', width: v.getUint16(6, true), height: v.getUint16(8, true) };
-	if (n >= 26 && bytes[0] === 0x42 && bytes[1] === 0x4d) return { type: 'bmp', width: Math.abs(v.getInt32(18, true)), height: Math.abs(v.getInt32(22, true)) };
+	if (n >= 24 && bytes[0] === 0x89 && bytes[1] === 0x50 && bytes[2] === 0x4e && bytes[3] === 0x47) {
+		const width = v.getUint32(16);
+		const height = v.getUint32(20);
+		return width > 0 && height > 0 ? { type: 'png', width, height } : null;
+	}
+	if (n >= 10 && bytes[0] === 0x47 && bytes[1] === 0x49 && bytes[2] === 0x46) {
+		const width = v.getUint16(6, true);
+		const height = v.getUint16(8, true);
+		return width > 0 && height > 0 ? { type: 'gif', width, height } : null;
+	}
+	if (n >= 26 && bytes[0] === 0x42 && bytes[1] === 0x4d) {
+		const width = Math.abs(v.getInt32(18, true));
+		const height = Math.abs(v.getInt32(22, true));
+		return width > 0 && height > 0 ? { type: 'bmp', width, height } : null;
+	}
 	if (n >= 4 && bytes[0] === 0xff && bytes[1] === 0xd8) {
 		let i = 2;
 		while (i + 9 < n) {
 			if (bytes[i] !== 0xff) return null;
 			const marker = bytes[i + 1]!;
 			const len = v.getUint16(i + 2);
-			if (marker >= 0xc0 && marker <= 0xcf && marker !== 0xc4 && marker !== 0xc8 && marker !== 0xcc) return { type: 'jpg', width: v.getUint16(i + 7), height: v.getUint16(i + 5) };
+			if (len < 2) return null;
+			if (marker >= 0xc0 && marker <= 0xcf && marker !== 0xc4 && marker !== 0xc8 && marker !== 0xcc) {
+				const width = v.getUint16(i + 7);
+				const height = v.getUint16(i + 5);
+				return width > 0 && height > 0 ? { type: 'jpg', width, height } : null;
+			}
 			i += 2 + len;
 		}
 	}

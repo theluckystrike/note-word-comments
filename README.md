@@ -103,7 +103,7 @@ The tests check the XML inside the DOCX files: the comment ranges, references, i
 
 ### Which library writes the DOCX file?
 
-The `docx` library (MIT licence), bundled into `main.js` with its licence comments. The build makes five exact edits in the library. Four remove code that makes functions from text at run time, and one renames an internal field. The plugin contains no code that makes functions from text. The file `main.js` contains web addresses such as `schemas.openxmlformats.org`. They are XML namespace names that a DOCX file needs, or text in licence comments and one error message. The plugin sends no request to them.
+The `docx` library (MIT licence), bundled into `main.js` with its licence comments. The build applies exact edits in the library to remove code that makes functions from text at run time, remove old-IE script-element fallbacks, remove a `console.log` call in the bundled `util` polyfill, and rename an internal field. The plugin contains no code that makes functions from text. The file `main.js` contains web addresses such as `schemas.openxmlformats.org`. They are XML namespace names that a DOCX file needs, or text in licence comments and one error message. The plugin sends no request to them.
 
 ## Payment, account and network
 
